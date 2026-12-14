@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" fill="none">
+  <rect x="4" y="10" width="36" height="40" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="22" cy="30" r="9" stroke="currentColor" stroke-width="1.5"/>
+  <text x="52" y="34" font-family="Georgia, serif" font-size="14" letter-spacing="2.5" fill="currentColor">GALLERY I</text>
+</svg>
