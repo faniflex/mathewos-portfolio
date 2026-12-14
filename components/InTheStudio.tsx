@@ -4,6 +4,8 @@ import { useRef } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ARTIST_PROFILE } from "@/data/artist";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { Reveal } from "@/components/motion/Reveal";
 
 const STUDIO_BLUR =
   "data:image/svg+xml;base64," +
@@ -17,49 +19,61 @@ export function InTheStudio() {
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start end", "end start"],
+    offset: ["start end", "center center"],
   });
 
-  const imageY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  // Expand to full-bleed: scale 0.85 -> 1.0 & borderRadius 32px -> 0px
+  const frameScale = useTransform(scrollYProgress, [0, 1], [0.85, 1]);
+  const frameRadius = useTransform(scrollYProgress, [0, 1], [32, 0]);
 
   return (
     <section
       id="studio"
       ref={containerRef}
       aria-label="In the Studio"
-      className="border-b border-border bg-bg py-section-sm md:py-section-lg"
+      className="border-b border-border py-section-rhythm"
     >
-      <div className="mx-auto max-w-container px-6 md:px-12">
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface md:aspect-[16/9]">
-          <motion.div
-            style={prefersReducedMotion ? undefined : { y: imageY }}
-            className="absolute -inset-y-[8%] inset-x-0"
-          >
-            <Image
-              src="/studio.webp"
-              alt="Mathewos painting on large linen canvas inside his studio"
-              fill
-              sizes="(max-width: 1400px) 100vw, 1400px"
-              placeholder="blur"
-              blurDataURL={STUDIO_BLUR}
-              className="object-cover object-center"
-            />
-          </motion.div>
-        </div>
-
-        <motion.p
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-5 flex flex-col justify-between gap-2 text-sm text-muted sm:flex-row sm:items-center"
+      <div className="mx-auto mb-8 flex max-w-container items-center gap-6 px-6 md:px-12">
+        <span
+          aria-hidden="true"
+          className="section-numeral select-none font-display text-4xl font-bold leading-none tabular-nums opacity-30 sm:text-5xl"
         >
-          <span>{ARTIST_PROFILE.studioCaption}</span>
-          <span className="shrink-0 text-xs uppercase tracking-[0.18em]">
-            {ARTIST_PROFILE.studioName}
-          </span>
-        </motion.p>
+          04
+        </span>
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
+          In The Studio
+        </p>
+        <span aria-hidden="true" className="h-px flex-1 bg-border" />
       </div>
+
+      {/* Expand-to-full-bleed studio canvas */}
+      <motion.div
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { scale: frameScale, borderRadius: frameRadius }
+        }
+        className="relative mx-auto aspect-[16/10] w-full overflow-hidden bg-surface md:aspect-[16/9]"
+      >
+        <ParallaxImage xRange={["-4%", "4%"]}>
+          <Image
+            src="/studio.webp"
+            alt="Mathewos painting on large linen canvas inside his studio"
+            fill
+            sizes="100vw"
+            placeholder="blur"
+            blurDataURL={STUDIO_BLUR}
+            className="scale-[1.1] object-cover object-center"
+          />
+        </ParallaxImage>
+      </motion.div>
+
+      <Reveal className="mx-auto mt-6 flex max-w-container flex-col justify-between gap-2 px-6 text-sm text-muted sm:flex-row sm:items-center md:px-12">
+        <span>{ARTIST_PROFILE.studioCaption}</span>
+        <span className="shrink-0 text-[11px] uppercase tracking-[0.14em]">
+          {ARTIST_PROFILE.studioName}
+        </span>
+      </Reveal>
     </section>
   );
 }

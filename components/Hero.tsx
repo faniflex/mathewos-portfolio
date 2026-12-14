@@ -5,6 +5,9 @@ import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ARTIST_PROFILE } from "@/data/artist";
 import { ArtistBio } from "@/components/ArtistBio";
+import { SplitText } from "@/components/motion/SplitText";
+import { useAtelier } from "@/components/AtelierContext";
+import { DURATIONS, EASINGS } from "@/motion.config";
 
 const HERO_BLUR =
   "data:image/svg+xml;base64," +
@@ -15,68 +18,110 @@ const HERO_BLUR =
 export function Hero() {
   const containerRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const { preloaderDone } = useAtelier();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
   });
 
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
+  // Scroll parallax (translateY 0 to 20%)
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
 
   return (
     <section
       id="top"
       ref={containerRef}
       aria-label="Introduction"
-      className="relative min-h-[125svh] bg-[#141210]"
+      className="relative min-h-[135svh] bg-bg-dark text-fg-light"
     >
       <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-end overflow-hidden">
+        {/* Entrance scale 1.25 -> 1.0 over 1.8s ease-out + scroll parallax + Ken Burns */}
         <motion.div
-          style={prefersReducedMotion ? undefined : { scale: bgScale }}
+          initial={prefersReducedMotion ? false : { scale: 1.25 }}
+          animate={preloaderDone ? { scale: 1 } : { scale: 1.25 }}
+          transition={{ duration: DURATIONS.heroEntrance, ease: EASINGS.out }}
+          style={prefersReducedMotion ? undefined : { y: bgY }}
           className="absolute inset-0"
         >
-          <Image
-            src="/hero.jpg"
-            alt="Signature large-scale oil painting by Mathewos Atelier on studio wall"
-            fill
-            priority
-            sizes="100vw"
-            placeholder="blur"
-            blurDataURL={HERO_BLUR}
-            className="object-cover object-center"
-          />
+          <div
+            className={`relative h-full w-full ${
+              prefersReducedMotion || !preloaderDone ? "" : "animate-ken-burns"
+            }`}
+          >
+            <Image
+              src="/hero.jpg"
+              alt="Signature large-scale oil painting by Mathewos Atelier on studio wall"
+              fill
+              priority
+              sizes="100vw"
+              placeholder="blur"
+              blurDataURL={HERO_BLUR}
+              className="object-cover object-center"
+            />
+          </div>
         </motion.div>
 
-        {/* Subtle dark gradient overlay for crisp text legibility */}
+        {/* Soft radial vignette + vertical legibility wash */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#141210]/90 via-[#141210]/45 to-[#141210]/35"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 42%, rgba(15,14,13,0.12) 0%, rgba(15,14,13,0.72) 100%), linear-gradient(to top, rgba(15,14,13,0.92) 0%, rgba(15,14,13,0.4) 48%, rgba(15,14,13,0.28) 100%)",
+          }}
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-container px-6 pb-12 pt-24 md:px-12 md:pb-20">
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-5"
-          >
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#E6DDD2]/80">
-              {ARTIST_PROFILE.location}
-            </p>
-            <h2 className="font-display text-4xl font-semibold uppercase tracking-[-0.02em] text-[#F6F3EE] sm:text-5xl md:text-6xl">
-              {ARTIST_PROFILE.heroHeading}
-            </h2>
-            <ArtistBio variant="hero" scrollProgress={scrollYProgress} />
-          </motion.div>
+        <div className="relative z-10 mx-auto w-full max-w-container px-6 pb-10 pt-24 md:px-12 md:pb-16">
+          <div className="space-y-5">
+            <div className="overflow-hidden">
+              <motion.p
+                initial={prefersReducedMotion ? false : { y: "110%", opacity: 0 }}
+                animate={
+                  preloaderDone ? { y: "0%", opacity: 1 } : { y: "110%", opacity: 0 }
+                }
+                transition={{
+                  duration: DURATIONS.reveal,
+                  delay: 0.1,
+                  ease: EASINGS.expo,
+                }}
+                className="text-[11px] font-medium uppercase tracking-[0.2em] text-fg-light/75"
+              >
+                {ARTIST_PROFILE.location}
+              </motion.p>
+            </div>
 
-          <div className="mt-10 flex items-center justify-between border-t border-[#F6F3EE]/20 pt-5 text-xs uppercase tracking-[0.18em] text-[#F6F3EE]/70">
+            <SplitText
+              text={ARTIST_PROFILE.heroHeading}
+              mode="lines"
+              as="h2"
+              trigger="mount"
+              ready={preloaderDone}
+              delay={0.2}
+              italicTokens={["Mathewos"]}
+              className="font-display text-5xl font-bold uppercase leading-[0.88] tracking-[-0.02em] text-fg-light sm:text-6xl md:text-7xl"
+            />
+
+            <ArtistBio variant="hero" scrollProgress={scrollYProgress} />
+          </div>
+
+          <div className="mt-10 flex items-end justify-between border-t border-border-dark pt-5 text-[11px] uppercase tracking-[0.16em] text-fg-light/70">
             <span>Selected Works &amp; Studio Practice</span>
+
+            {/* Vertical draw-down scroll cue */}
             <a
               href="#title-block"
-              className="transition-colors hover:text-[#F6F3EE]"
+              aria-label="Scroll to title section"
+              className="flex flex-col items-center gap-2 transition-colors hover:text-fg-light"
             >
-              Scroll to explore ↓
+              <span>Scroll</span>
+              <span
+                aria-hidden="true"
+                className="block h-8 w-px bg-fg-light/75 animate-scroll-cue"
+              />
             </a>
+
+            <span className="hidden tabular-nums sm:inline">00 / 06</span>
           </div>
         </div>
       </div>

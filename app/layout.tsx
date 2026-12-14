@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, DM_Sans } from "next/font/google";
+import {
+  Barlow_Condensed,
+  Cormorant_Garamond,
+  DM_Sans,
+} from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/MotionProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { AtelierProvider } from "@/components/AtelierContext";
 
 const displayFont = Barlow_Condensed({
   subsets: ["latin"],
@@ -15,6 +20,14 @@ const sansFont = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const serifFont = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -55,17 +68,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${displayFont.variable} ${sansFont.variable}`}
+      className={`${displayFont.variable} ${sansFont.variable} ${serifFont.variable}`}
     >
       <body className="min-h-screen bg-bg text-fg antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-fg focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-bg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:bg-fg focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-bg"
         >
           Skip to main content
         </a>
         <MotionProvider>
-          <SmoothScroll>{children}</SmoothScroll>
+          <AtelierProvider>
+            <SmoothScroll>{children}</SmoothScroll>
+          </AtelierProvider>
         </MotionProvider>
       </body>
     </html>

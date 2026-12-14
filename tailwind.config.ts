@@ -8,41 +8,44 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      /* TODO: Replace placeholder token values in app/globals.css with final brand palette & type */
+      /* TODO: Confirm final pigment accent sampled from Mathewos's paintings */
       colors: {
         bg: "var(--bg)",
+        "bg-dark": "var(--bg-dark)",
         fg: "var(--fg)",
+        "fg-light": "var(--fg-light)",
         accent: "var(--accent)",
         muted: "var(--muted)",
+        "muted-dark": "var(--muted-dark)",
         surface: "var(--surface)",
-        border: "var(--border)",
+        "surface-dark": "var(--surface-dark)",
+        border: "var(--line)",
+        "border-dark": "var(--line-dark)",
       },
       fontFamily: {
         display: ["var(--font-display)", "sans-serif"],
         sans: ["var(--font-sans)", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
       },
       fontSize: {
-        /* Giant name treatment: clamp(4rem, 16vw, 16rem), line-height ~0.85 */
         "giant-name": [
           "clamp(4rem, 16vw, 16rem)",
           {
-            lineHeight: "0.85",
-            letterSpacing: "-0.03em",
-          },
-        ],
-        /* Section headings: 2–3rem */
-        "section-heading": [
-          "clamp(2rem, 3.5vw, 3rem)",
-          {
-            lineHeight: "1.1",
+            lineHeight: "0.84",
             letterSpacing: "-0.02em",
           },
         ],
-        /* Body: 1rem / 1.65 */
+        "section-heading": [
+          "clamp(2.25rem, 4.2vw, 3.75rem)",
+          {
+            lineHeight: "0.9",
+            letterSpacing: "-0.02em",
+          },
+        ],
         body: [
           "1rem",
           {
-            lineHeight: "1.65",
+            lineHeight: "1.7",
           },
         ],
       },
@@ -50,12 +53,12 @@ const config: Config = {
         container: "1400px",
       },
       spacing: {
-        /* 8px base unit; section rhythm 3–5rem mobile, 6–10rem desktop */
-        "section-sm": "4rem",
-        "section-lg": "8rem",
+        "section-rhythm": "clamp(6rem, 14vw, 14rem)",
       },
       transitionTimingFunction: {
         gallery: "cubic-bezier(0.22, 1, 0.36, 1)",
+        expo: "cubic-bezier(0.16, 1, 0.3, 1)",
+        curtain: "cubic-bezier(0.65, 0, 0.35, 1)",
       },
     },
   },

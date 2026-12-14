@@ -1,18 +1,33 @@
-import { Navbar } from "@/components/Navbar";
+import dynamic from "next/dynamic";
+import { AtelierCanvas } from "@/components/AtelierCanvas";
 import { Hero } from "@/components/Hero";
 import { TitleBlock } from "@/components/TitleBlock";
-import { Gallery } from "@/components/Gallery";
-import { Practice } from "@/components/Practice";
-import { InTheStudio } from "@/components/InTheStudio";
-import { PartnerMarquee } from "@/components/PartnerMarquee";
-import { FeaturedIn } from "@/components/FeaturedIn";
-import { Contact } from "@/components/Contact";
-import { Footer } from "@/components/Footer";
+
+const Gallery = dynamic(() =>
+  import("@/components/Gallery").then((m) => m.Gallery)
+);
+const Practice = dynamic(() =>
+  import("@/components/Practice").then((m) => m.Practice)
+);
+const InTheStudio = dynamic(() =>
+  import("@/components/InTheStudio").then((m) => m.InTheStudio)
+);
+const PartnerMarquee = dynamic(() =>
+  import("@/components/PartnerMarquee").then((m) => m.PartnerMarquee)
+);
+const FeaturedIn = dynamic(() =>
+  import("@/components/FeaturedIn").then((m) => m.FeaturedIn)
+);
+const Contact = dynamic(() =>
+  import("@/components/Contact").then((m) => m.Contact)
+);
+const Footer = dynamic(() =>
+  import("@/components/Footer").then((m) => m.Footer)
+);
 
 export default function HomePage() {
   return (
-    <>
-      <Navbar />
+    <AtelierCanvas>
       <main id="main-content">
         <Hero />
         <TitleBlock />
@@ -24,6 +39,6 @@ export default function HomePage() {
         <Contact />
       </main>
       <Footer />
-    </>
+    </AtelierCanvas>
   );
 }
