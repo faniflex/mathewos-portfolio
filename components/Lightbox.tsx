@@ -13,11 +13,13 @@ interface LightboxProps {
 }
 
 const SHOT_LABELS = ["Full Work", "Detail Study", "Installation View"];
+const SLIDESHOW_INTERVAL_MS = 4500;
 
 export function Lightbox({ work, onClose }: LightboxProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [slideDir, setSlideDir] = useState(1);
   const [zoom, setZoom] = useState(1);
+  const [slideshowPlaying, setSlideshowPlaying] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const { setCursorState, setCursorColor } = useAtelier();
 
@@ -31,6 +33,7 @@ export function Lightbox({ work, onClose }: LightboxProps) {
     setActiveIndex(0);
     setSlideDir(1);
     setZoom(1);
+    setSlideshowPlaying(false);
   }, [work]);
 
   useEffect(() => {
@@ -59,6 +62,16 @@ export function Lightbox({ work, onClose }: LightboxProps) {
     setActiveIndex((prev) => (prev + 1) % totalImages);
   }, [totalImages]);
 
+  // Auto-advance slideshow when Play Slideshow is enabled and not zoomed in
+  useEffect(() => {
+    if (!work || !slideshowPlaying || totalImages <= 1 || zoom > 1) return;
+    const timer = setInterval(() => {
+      setSlideDir(1);
+      setActiveIndex((prev) => (prev + 1) % totalImages);
+    }, SLIDESHOW_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [work, slideshowPlaying, totalImages, zoom]);
+
   useEffect(() => {
     if (!work) return;
     const previousOverflow = document.body.style.overflow;
@@ -73,11 +86,13 @@ export function Lightbox({ work, onClose }: LightboxProps) {
       }
       if (event.key === "ArrowLeft") {
         event.preventDefault();
+        setSlideshowPlaying(false);
         showPrev();
         return;
       }
       if (event.key === "ArrowRight") {
         event.preventDefault();
+        setSlideshowPlaying(false);
         showNext();
         return;
       }
@@ -137,6 +152,7 @@ export function Lightbox({ work, onClose }: LightboxProps) {
     const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
     const delta = touchStartX.current - endX;
     if (Math.abs(delta) > 45) {
+      setSlideshowPlaying(false);
       if (delta > 0) showNext();
       else showPrev();
     }
@@ -170,8 +186,8 @@ export function Lightbox({ work, onClose }: LightboxProps) {
           }}
           className="fixed inset-0 z-50 flex flex-col justify-between p-4 text-[#F4F0E8] backdrop-blur-[12px] sm:p-8"
         >
-          {/* Top bar */}
-          <div className="flex items-center justify-between gap-4 border-b border-white/15 pb-4">
+          {/* Top bar with Play Slideshow toggle, Zoom, and Close */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
             <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-[#B8B0A6]">
               <span
                 aria-hidden="true"
@@ -195,14 +211,37 @@ export function Lightbox({ work, onClose }: LightboxProps) {
             </div>
 
             <div className="flex items-center gap-2">
+              {totalImages > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoom(1);
+                    setSlideshowPlaying((p) => !p);
+                  }}
+                  aria-pressed={slideshowPlaying}
+                  style={
+                    slideshowPlaying
+                      ? { borderColor: dominant, color: dominant }
+                      : undefined
+                  }
+                  className="border border-white/20 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F4F0E8] transition-colors hover:border-white/60"
+                >
+                  {slideshowPlaying ? "Pause Slideshow" : "Play Slideshow"}
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
+                onClick={() => {
+                  setSlideshowPlaying(false);
+                  setZoom((z) => (z > 1 ? 1 : 2));
+                }}
                 aria-label={zoom > 1 ? "Reset zoom" : "Zoom in on brushwork"}
                 className="border border-white/20 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F4F0E8] transition-colors hover:border-white/60"
               >
                 {zoom > 1 ? "1×" : "Zoom 2×"}
               </button>
+
               <button
                 ref={closeBtnRef}
                 type="button"
@@ -215,7 +254,7 @@ export function Lightbox({ work, onClose }: LightboxProps) {
             </div>
           </div>
 
-          {/* Main artwork viewport */}
+          {/* Main artwork viewport with shared-element FLIP + focus-zoom cross-dissolve */}
           <div
             onClick={(e) => {
               if (e.target === e.currentTarget) onClose();
@@ -225,7 +264,10 @@ export function Lightbox({ work, onClose }: LightboxProps) {
             {totalImages > 1 && (
               <button
                 type="button"
-                onClick={showPrev}
+                onClick={() => {
+                  setSlideshowPlaying(false);
+                  showPrev();
+                }}
                 aria-label="Previous image"
                 className="absolute left-0 top-1/2 z-20 -translate-y-1/2 border border-white/20 bg-black/60 px-3.5 py-3 text-sm text-[#F4F0E8] transition-colors hover:border-white/60 sm:left-2"
               >
@@ -240,7 +282,10 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                   : undefined
               }
               transition={SPRINGS.flip}
-              onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
+              onDoubleClick={() => {
+                setSlideshowPlaying(false);
+                setZoom((z) => (z > 1 ? 1 : 2));
+              }}
               className="relative h-full w-full max-w-5xl overflow-hidden"
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -249,15 +294,30 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                   initial={
                     prefersReducedMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, x: slideDir * 40 }
+                      : {
+                          opacity: 0,
+                          x: slideDir * 36,
+                          scale: 1.05,
+                          filter: "blur(8px)",
+                        }
                   }
-                  animate={{ opacity: 1, x: 0 }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                    scale: 1,
+                    filter: "blur(0px)",
+                  }}
                   exit={
                     prefersReducedMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, x: slideDir * -40 }
+                      : {
+                          opacity: 0,
+                          x: slideDir * -36,
+                          scale: 0.98,
+                          filter: "blur(6px)",
+                        }
                   }
-                  transition={{ duration: 0.4, ease: EASINGS.out }}
+                  transition={{ duration: 0.55, ease: EASINGS.out }}
                   drag={zoom > 1}
                   dragConstraints={{
                     left: -280,
@@ -269,15 +329,23 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                   style={{ scale: zoom }}
                   className="relative h-full w-full transition-transform duration-300 ease-gallery"
                 >
-                  <Image
-                    src={currentSrc}
-                    alt={`${work.title} — ${shotLabel}, ${work.medium}, ${work.year}`}
-                    fill
-                    sizes="100vw"
-                    placeholder="blur"
-                    blurDataURL={work.blurDataURL}
-                    className="pointer-events-none select-none object-contain"
-                  />
+                  <div
+                    className={`relative h-full w-full ${
+                      zoom === 1 && !prefersReducedMotion
+                        ? "animate-ken-burns-card"
+                        : ""
+                    }`}
+                  >
+                    <Image
+                      src={currentSrc}
+                      alt={`${work.title} — ${shotLabel}, ${work.medium}, ${work.year}`}
+                      fill
+                      sizes="100vw"
+                      placeholder="blur"
+                      blurDataURL={work.blurDataURL}
+                      className="pointer-events-none select-none object-contain"
+                    />
+                  </div>
                 </motion.div>
               </AnimatePresence>
             </motion.div>
@@ -285,7 +353,10 @@ export function Lightbox({ work, onClose }: LightboxProps) {
             {totalImages > 1 && (
               <button
                 type="button"
-                onClick={showNext}
+                onClick={() => {
+                  setSlideshowPlaying(false);
+                  showNext();
+                }}
                 aria-label="Next image"
                 className="absolute right-0 top-1/2 z-20 -translate-y-1/2 border border-white/20 bg-black/60 px-3.5 py-3 text-sm text-[#F4F0E8] transition-colors hover:border-white/60 sm:right-2"
               >
@@ -294,71 +365,90 @@ export function Lightbox({ work, onClose }: LightboxProps) {
             )}
           </div>
 
-          {/* Bottom caption & thumbnails */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.12, ease: EASINGS.out }}
-            className="flex flex-col justify-between gap-4 border-t border-white/15 pt-4 sm:flex-row sm:items-end"
-          >
-            <div className="space-y-1">
-              <h2
-                id="lightbox-title"
-                className="font-display text-2xl font-bold uppercase tracking-[-0.01em] text-[#F4F0E8] sm:text-3xl"
-              >
-                {work.title}
-              </h2>
-              <p className="text-sm text-[#B8B0A6]">
-                {work.medium}, {work.dimensions} ·{" "}
-                <span className="tabular-nums">{work.year}</span> ·{" "}
-                <span className="text-[#F4F0E8]">{work.status}</span>
-              </p>
-              {work.series && (
-                <p className="text-[11px] uppercase tracking-[0.14em] text-[#B8B0A6]">
-                  Series: {work.series}
-                </p>
-              )}
-            </div>
-
-            {totalImages > 1 && (
-              <div
-                className="flex items-center gap-2"
-                role="tablist"
-                aria-label="Artwork views"
-              >
-                {work.gallery.map((src, idx) => (
-                  <button
-                    key={src}
-                    type="button"
-                    role="tab"
-                    aria-selected={idx === activeIndex}
-                    aria-label={`View ${SHOT_LABELS[idx] ?? idx + 1}`}
-                    onClick={() => {
-                      setSlideDir(idx >= activeIndex ? 1 : -1);
-                      setZoom(1);
-                      setActiveIndex(idx);
-                    }}
-                    style={
-                      idx === activeIndex ? { borderColor: dominant } : undefined
-                    }
-                    className={`relative h-12 w-12 overflow-hidden border transition-all ${
-                      idx === activeIndex
-                        ? "opacity-100"
-                        : "border-white/20 opacity-50 hover:opacity-85"
-                    }`}
-                  >
-                    <Image
-                      src={src}
-                      alt=""
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
-                  </button>
-                ))}
+          {/* Slideshow progress bar + caption & thumbnails */}
+          <div className="space-y-3">
+            {slideshowPlaying && totalImages > 1 && !prefersReducedMotion && (
+              <div className="h-[2px] w-full overflow-hidden bg-white/15">
+                <motion.div
+                  key={`lb-prog-${activeIndex}`}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{
+                    duration: SLIDESHOW_INTERVAL_MS / 1000,
+                    ease: "linear",
+                  }}
+                  style={{ backgroundColor: dominant }}
+                  className="h-full origin-left"
+                />
               </div>
             )}
-          </motion.div>
+
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.12, ease: EASINGS.out }}
+              className="flex flex-col justify-between gap-4 border-t border-white/15 pt-4 sm:flex-row sm:items-end"
+            >
+              <div className="space-y-1">
+                <h2
+                  id="lightbox-title"
+                  className="font-display text-2xl font-bold uppercase tracking-[-0.01em] text-[#F4F0E8] sm:text-3xl"
+                >
+                  {work.title}
+                </h2>
+                <p className="text-sm text-[#B8B0A6]">
+                  {work.medium}, {work.dimensions} ·{" "}
+                  <span className="tabular-nums">{work.year}</span> ·{" "}
+                  <span className="text-[#F4F0E8]">{work.status}</span>
+                </p>
+                {work.series && (
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-[#B8B0A6]">
+                    Series: {work.series}
+                  </p>
+                )}
+              </div>
+
+              {totalImages > 1 && (
+                <div
+                  className="flex items-center gap-2"
+                  role="tablist"
+                  aria-label="Artwork views"
+                >
+                  {work.gallery.map((src, idx) => (
+                    <button
+                      key={src}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === activeIndex}
+                      aria-label={`View ${SHOT_LABELS[idx] ?? idx + 1}`}
+                      onClick={() => {
+                        setSlideshowPlaying(false);
+                        setSlideDir(idx >= activeIndex ? 1 : -1);
+                        setZoom(1);
+                        setActiveIndex(idx);
+                      }}
+                      style={
+                        idx === activeIndex ? { borderColor: dominant } : undefined
+                      }
+                      className={`relative h-12 w-12 overflow-hidden border transition-all ${
+                        idx === activeIndex
+                          ? "opacity-100"
+                          : "border-white/20 opacity-50 hover:opacity-85"
+                      }`}
+                    >
+                      <Image
+                        src={src}
+                        alt=""
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

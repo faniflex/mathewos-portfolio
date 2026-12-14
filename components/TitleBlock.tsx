@@ -9,6 +9,7 @@ import { PIGMENTS } from "@/timeline.config";
 import { DURATIONS, EASINGS } from "@/motion.config";
 import { ArtistBio } from "@/components/ArtistBio";
 import { ClipImage } from "@/components/motion/ClipImage";
+import { TiltCard } from "@/components/motion/TiltCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { GradientText } from "@/components/motion/GradientText";
 import { PaintSplat } from "@/components/motion/PaintSplat";
@@ -116,19 +117,21 @@ export function TitleBlock() {
 
             <motion.div
               style={prefersReducedMotion ? undefined : { y: portraitY }}
-              className="relative z-20 -my-6 aspect-[3/4] w-[68vw] max-w-[380px] border shadow-lg sm:-my-10 md:-my-14"
+              className="relative z-20 -my-6 aspect-[3/4] w-[68vw] max-w-[380px] sm:-my-10 md:-my-14"
             >
-              <ClipImage direction="up" className="h-full w-full">
-                <Image
-                  src="/portrait.webp"
-                  alt="Portrait of painter Mathewos inside his studio"
-                  fill
-                  sizes="(max-width: 768px) 68vw, 380px"
-                  placeholder="blur"
-                  blurDataURL={PORTRAIT_BLUR}
-                  className="object-cover"
-                />
-              </ClipImage>
+              <TiltCard maxTilt={4} className="h-full w-full border shadow-lg">
+                <ClipImage direction="up" className="h-full w-full">
+                  <Image
+                    src="/portrait.webp"
+                    alt="Portrait of painter Mathewos inside his studio"
+                    fill
+                    sizes="(max-width: 768px) 68vw, 380px"
+                    placeholder="blur"
+                    blurDataURL={PORTRAIT_BLUR}
+                    className="object-cover"
+                  />
+                </ClipImage>
+              </TiltCard>
             </motion.div>
 
             <motion.span

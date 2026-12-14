@@ -6,7 +6,6 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { ARTIST_PROFILE } from "@/data/artist";
 import { SECTION_THEMES } from "@/sections.theme";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
-import { Reveal } from "@/components/motion/Reveal";
 import { SectionTheme } from "@/components/SectionTheme";
 import { SectionDivider } from "@/components/motion/BrushUnderline";
 
@@ -26,9 +25,11 @@ export function InTheStudio() {
     offset: ["start end", "center center"],
   });
 
-  // Expand to full-bleed: scale 0.85 -> 1.0 & borderRadius 32px -> 0px
+  // Expand to full-bleed: scale 0.85 -> 1.0 & borderRadius 32px -> 0px + story parallax
   const frameScale = useTransform(scrollYProgress, [0, 1], [0.85, 1]);
   const frameRadius = useTransform(scrollYProgress, [0, 1], [32, 0]);
+  const storyY = useTransform(scrollYProgress, [0, 1], [32, 0]);
+  const storyOpacity = useTransform(scrollYProgress, [0.2, 1], [0.35, 1]);
 
   return (
     <section
@@ -78,12 +79,19 @@ export function InTheStudio() {
           </ParallaxImage>
         </motion.div>
 
-        <Reveal className="mx-auto mt-6 flex max-w-container flex-col justify-between gap-2 px-6 pb-section-rhythm text-sm opacity-80 sm:flex-row sm:items-center md:px-12">
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { y: storyY, opacity: storyOpacity }
+          }
+          className="mx-auto mt-6 flex max-w-container flex-col justify-between gap-2 px-6 pb-section-rhythm text-sm opacity-85 sm:flex-row sm:items-center md:px-12"
+        >
           <span>{ARTIST_PROFILE.studioCaption}</span>
           <span className="shrink-0 text-[11px] uppercase tracking-[0.14em]">
             {ARTIST_PROFILE.studioName}
           </span>
-        </Reveal>
+        </motion.div>
 
         <SectionDivider fillColor={SECTION_THEMES.marquee.bg} />
       </SectionTheme>
