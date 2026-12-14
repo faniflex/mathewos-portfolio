@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { EASINGS } from "@/motion.config";
 import { ARTIST_PROFILE } from "@/data/artist";
+import { SECTION_THEMES } from "@/sections.theme";
 import { useAtelier } from "@/components/AtelierContext";
 
 const MenuOverlay = dynamic(
@@ -19,12 +20,14 @@ const SECTION_LABELS: Record<string, string> = {
   gallery: "02 · Gallery",
   practice: "03 · Practice",
   studio: "04 · Studio",
-  press: "05 · Press",
-  contact: "06 · Contact",
+  marquee: "05 · Collaborations",
+  press: "06 · Press",
+  contact: "07 · Contact",
 };
 
 export function Navbar() {
-  const { activeSection, isDarkSection, preloaderDone } = useAtelier();
+  const { activeSection, isDarkSection, activeAccent, preloaderDone } =
+    useAtelier();
   const prefersReducedMotion = useReducedMotion();
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -50,6 +53,7 @@ export function Navbar() {
 
   const isHeroTop = !scrolled;
   const lightText = isHeroTop || isDarkSection;
+  const theme = SECTION_THEMES[activeSection] ?? SECTION_THEMES.top;
 
   return (
     <>
@@ -63,16 +67,23 @@ export function Navbar() {
             : { opacity: 1, y: "0%" }
         }
         transition={{
-          duration: 0.4,
+          duration: 0.45,
           delay: preloaderDone && !scrolled ? 0.35 : 0,
           ease: EASINGS.out,
         }}
-        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${
+        style={
+          isHeroTop
+            ? undefined
+            : {
+                backgroundColor: `${theme.bg}DD`,
+                borderColor: theme.line,
+                color: theme.fg,
+              }
+        }
+        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-700 ${
           isHeroTop
             ? "bg-transparent text-fg-light"
-            : isDarkSection
-            ? "border-b border-border-dark bg-bg-dark/85 text-fg-light backdrop-blur-md"
-            : "border-b border-border bg-bg/85 text-fg backdrop-blur-md"
+            : "border-b backdrop-blur-md"
         }`}
       >
         <nav
@@ -87,11 +98,12 @@ export function Navbar() {
           </a>
 
           <div className="flex items-center gap-6">
-            <span
-              className={`hidden text-[11px] font-medium uppercase tracking-[0.16em] tabular-nums sm:inline-block ${
-                lightText ? "text-fg-light/70" : "text-muted"
-              }`}
-            >
+            <span className="hidden items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] tabular-nums opacity-75 sm:inline-flex">
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: activeAccent }}
+                className="h-2 w-2 rounded-full transition-colors duration-500"
+              />
               {SECTION_LABELS[activeSection] ?? "Mathewos Atelier"}
             </span>
 
@@ -100,10 +112,13 @@ export function Navbar() {
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-label="Open navigation menu"
+              style={
+                { "--btn-pigment": activeAccent } as React.CSSProperties
+              }
               className={`btn-sweep inline-flex min-h-[40px] items-center gap-2.5 border px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors ${
                 lightText
-                  ? "border-fg-light/35 text-fg-light hover:border-accent"
-                  : "border-border text-fg hover:border-accent hover:text-fg-light"
+                  ? "border-white/30 text-fg-light hover:border-transparent"
+                  : "border-current/25 text-current hover:border-transparent hover:text-fg-light"
               }`}
             >
               <span>Menu</span>

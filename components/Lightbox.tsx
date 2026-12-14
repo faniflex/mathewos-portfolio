@@ -19,7 +19,7 @@ export function Lightbox({ work, onClose }: LightboxProps) {
   const [slideDir, setSlideDir] = useState(1);
   const [zoom, setZoom] = useState(1);
   const prefersReducedMotion = useReducedMotion();
-  const { setCursorState } = useAtelier();
+  const { setCursorState, setCursorColor } = useAtelier();
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -36,8 +36,12 @@ export function Lightbox({ work, onClose }: LightboxProps) {
   useEffect(() => {
     if (!work) return;
     setCursorState(zoom > 1 ? "drag" : "default");
-    return () => setCursorState("default");
-  }, [work, zoom, setCursorState]);
+    setCursorColor(work.colors.dominant);
+    return () => {
+      setCursorState("default");
+      setCursorColor(null);
+    };
+  }, [work, zoom, setCursorState, setCursorColor]);
 
   const totalImages = work?.gallery.length ?? 0;
 
@@ -119,7 +123,10 @@ export function Lightbox({ work, onClose }: LightboxProps) {
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       const dist = Math.hypot(dx, dy);
-      const nextZoom = Math.min(2.6, Math.max(1, (dist / pinchStartDist.current) * pinchStartZoom.current));
+      const nextZoom = Math.min(
+        2.6,
+        Math.max(1, (dist / pinchStartDist.current) * pinchStartZoom.current)
+      );
       setZoom(nextZoom);
     }
   };
@@ -138,6 +145,7 @@ export function Lightbox({ work, onClose }: LightboxProps) {
 
   const currentSrc = work?.gallery[activeIndex] ?? work?.cover ?? "";
   const shotLabel = SHOT_LABELS[activeIndex] ?? `Studio View ${activeIndex + 1}`;
+  const dominant = work?.colors.dominant ?? "#2A8FC9";
 
   return (
     <AnimatePresence>
@@ -150,30 +158,38 @@ export function Lightbox({ work, onClose }: LightboxProps) {
           initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.35, ease: EASINGS.out }}
+          transition={{ duration: 0.4, ease: EASINGS.out }}
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-[rgba(10,9,8,0.96)] p-4 text-fg-light backdrop-blur-[12px] sm:p-8"
+          style={{
+            background: `radial-gradient(circle at 50% 45%, ${dominant}2E 0%, rgba(10,9,8,0.96) 72%)`,
+          }}
+          className="fixed inset-0 z-50 flex flex-col justify-between p-4 text-[#F4F0E8] backdrop-blur-[12px] sm:p-8"
         >
           {/* Top bar */}
-          <div className="flex items-center justify-between gap-4 border-b border-border-dark pb-4">
-            <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-muted-dark">
+          <div className="flex items-center justify-between gap-4 border-b border-white/15 pb-4">
+            <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-[#B8B0A6]">
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: dominant }}
+                className="h-2 w-2 rounded-full"
+              />
               <span>{work.category}</span>
               <span aria-hidden="true">·</span>
               <span>{shotLabel}</span>
               {totalImages > 1 && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="tabular-nums text-fg-light">
+                  <span className="tabular-nums text-[#F4F0E8]">
                     {activeIndex + 1} / {totalImages}
                   </span>
                 </>
               )}
-              <span className="hidden text-muted-dark sm:inline">
+              <span className="hidden text-[#B8B0A6] sm:inline">
                 · Double-click to {zoom > 1 ? "reset" : "inspect brushwork"}
               </span>
             </div>
@@ -183,7 +199,7 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                 type="button"
                 onClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
                 aria-label={zoom > 1 ? "Reset zoom" : "Zoom in on brushwork"}
-                className="border border-border-dark px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-light transition-colors hover:border-accent hover:text-accent"
+                className="border border-white/20 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F4F0E8] transition-colors hover:border-white/60"
               >
                 {zoom > 1 ? "1×" : "Zoom 2×"}
               </button>
@@ -192,14 +208,14 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close lightbox"
-                className="border border-border-dark px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-light transition-colors hover:border-fg-light hover:bg-fg-light hover:text-bg-dark"
+                className="border border-white/25 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F4F0E8] transition-colors hover:bg-[#F4F0E8] hover:text-[#0F0E0D]"
               >
                 Close (Esc)
               </button>
             </div>
           </div>
 
-          {/* Main artwork viewport with shared-element FLIP on cover + zoom/pan */}
+          {/* Main artwork viewport */}
           <div
             onClick={(e) => {
               if (e.target === e.currentTarget) onClose();
@@ -211,7 +227,7 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                 type="button"
                 onClick={showPrev}
                 aria-label="Previous image"
-                className="absolute left-0 top-1/2 z-20 -translate-y-1/2 border border-border-dark bg-bg-dark/80 px-3.5 py-3 text-sm text-fg-light transition-colors hover:border-accent hover:text-accent sm:left-2"
+                className="absolute left-0 top-1/2 z-20 -translate-y-1/2 border border-white/20 bg-black/60 px-3.5 py-3 text-sm text-[#F4F0E8] transition-colors hover:border-white/60 sm:left-2"
               >
                 ←
               </button>
@@ -241,9 +257,14 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                       ? { opacity: 0 }
                       : { opacity: 0, x: slideDir * -40 }
                   }
-                  transition={{ duration: 0.35, ease: EASINGS.out }}
+                  transition={{ duration: 0.4, ease: EASINGS.out }}
                   drag={zoom > 1}
-                  dragConstraints={{ left: -280, right: 280, top: -220, bottom: 220 }}
+                  dragConstraints={{
+                    left: -280,
+                    right: 280,
+                    top: -220,
+                    bottom: 220,
+                  }}
                   dragElastic={0.08}
                   style={{ scale: zoom }}
                   className="relative h-full w-full transition-transform duration-300 ease-gallery"
@@ -266,34 +287,34 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                 type="button"
                 onClick={showNext}
                 aria-label="Next image"
-                className="absolute right-0 top-1/2 z-20 -translate-y-1/2 border border-border-dark bg-bg-dark/80 px-3.5 py-3 text-sm text-fg-light transition-colors hover:border-accent hover:text-accent sm:right-2"
+                className="absolute right-0 top-1/2 z-20 -translate-y-1/2 border border-white/20 bg-black/60 px-3.5 py-3 text-sm text-[#F4F0E8] transition-colors hover:border-white/60 sm:right-2"
               >
                 →
               </button>
             )}
           </div>
 
-          {/* Animated caption block + thumbnail strip */}
+          {/* Bottom caption & thumbnails */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.12, ease: EASINGS.out }}
-            className="flex flex-col justify-between gap-4 border-t border-border-dark pt-4 sm:flex-row sm:items-end"
+            transition={{ duration: 0.5, delay: 0.12, ease: EASINGS.out }}
+            className="flex flex-col justify-between gap-4 border-t border-white/15 pt-4 sm:flex-row sm:items-end"
           >
             <div className="space-y-1">
               <h2
                 id="lightbox-title"
-                className="font-display text-2xl font-bold uppercase tracking-[-0.01em] text-fg-light sm:text-3xl"
+                className="font-display text-2xl font-bold uppercase tracking-[-0.01em] text-[#F4F0E8] sm:text-3xl"
               >
                 {work.title}
               </h2>
-              <p className="text-sm text-muted-dark">
+              <p className="text-sm text-[#B8B0A6]">
                 {work.medium}, {work.dimensions} ·{" "}
                 <span className="tabular-nums">{work.year}</span> ·{" "}
-                <span className="text-fg-light">{work.status}</span>
+                <span className="text-[#F4F0E8]">{work.status}</span>
               </p>
               {work.series && (
-                <p className="text-[11px] uppercase tracking-[0.14em] text-muted-dark">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-[#B8B0A6]">
                   Series: {work.series}
                 </p>
               )}
@@ -317,10 +338,13 @@ export function Lightbox({ work, onClose }: LightboxProps) {
                       setZoom(1);
                       setActiveIndex(idx);
                     }}
+                    style={
+                      idx === activeIndex ? { borderColor: dominant } : undefined
+                    }
                     className={`relative h-12 w-12 overflow-hidden border transition-all ${
                       idx === activeIndex
-                        ? "border-accent opacity-100"
-                        : "border-border-dark opacity-50 hover:opacity-85"
+                        ? "opacity-100"
+                        : "border-white/20 opacity-50 hover:opacity-85"
                     }`}
                   >
                     <Image

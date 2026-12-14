@@ -16,10 +16,10 @@ export const EASINGS = {
 export const DURATIONS = {
   /** Micro interactions: hover states, pills, filter fade-out [TUNE] */
   micro: 0.25,
-  /** Standard editorial reveals [TUNE] */
-  reveal: 0.95,
+  /** Standard editorial reveals (1.0-1.4s slow pace) [TUNE] */
+  reveal: 1.15,
   /** Major section / curtain transitions [TUNE] */
-  section: 1.35,
+  section: 1.4,
   /** Preloader curtain lift [TUNE] */
   preloaderSlide: 1.1,
   /** Hero entrance image scale 1.25 -> 1.0 [TUNE] */
@@ -37,10 +37,10 @@ export const DURATIONS = {
 };
 
 export const STAGGERS = {
-  /** Sibling cards, press rows, service rows [TUNE] */
-  sibling: 0.075,
+  /** Sibling cards, press rows, service rows (100-140ms slow stagger) [TUNE] */
+  sibling: 0.12,
   /** Masked text line reveals [TUNE] */
-  line: 0.09,
+  line: 0.12,
   /** Per-character display title reveals [TUNE] */
   char: 0.035,
 };
@@ -80,8 +80,8 @@ export const SPRINGS = {
 };
 
 export const LENIS_CONFIG = {
-  /** Smooth scroll inertia [TUNE] */
-  lerp: 0.09,
+  /** Floaty smooth scroll inertia [TUNE] */
+  lerp: 0.07,
   /** Scroll wheel multiplier [TUNE] */
-  wheelMultiplier: 0.9,
+  wheelMultiplier: 0.85,
 };

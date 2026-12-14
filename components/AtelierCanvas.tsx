@@ -3,35 +3,28 @@
 import dynamic from "next/dynamic";
 import { useEffect, type ReactNode } from "react";
 import { LayoutGroup } from "framer-motion";
+import { SECTION_ORDER, SECTION_THEMES } from "@/sections.theme";
 import { useAtelier } from "@/components/AtelierContext";
 import { FilmGrain } from "@/components/FilmGrain";
 import { PageProgress } from "@/components/PageProgress";
-import { Preloader } from "@/components/motion/Preloader";
+import { IntroLoader } from "@/components/motion/IntroLoader";
+import { BackgroundSplats } from "@/components/motion/PaintSplat";
 import { Navbar } from "@/components/Navbar";
 
-const Cursor = dynamic(
-  () => import("@/components/motion/Cursor").then((m) => m.Cursor),
+const PaintTrailCursor = dynamic(
+  () =>
+    import("@/components/motion/PaintTrailCursor").then(
+      (m) => m.PaintTrailCursor
+    ),
   { ssr: false }
 );
 
-const TRACKED_SECTIONS = [
-  "top",
-  "title-block",
-  "gallery",
-  "practice",
-  "studio",
-  "press",
-  "contact",
-];
-
 export function AtelierCanvas({ children }: { children: ReactNode }) {
-  const { isDarkSection, setActiveSection, setDarkActive } = useAtelier();
+  const { activeSection, setActiveSection } = useAtelier();
+  const theme = SECTION_THEMES[activeSection] ?? SECTION_THEMES.top;
 
-  // Track active section and dark-mode inversion sections via IntersectionObserver
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-
-    const activeObs = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
@@ -39,44 +32,31 @@ export function AtelierCanvas({ children }: { children: ReactNode }) {
           }
         }
       },
-      { rootMargin: "-40% 0px -45% 0px", threshold: 0.01 }
+      { rootMargin: "-42% 0px -42% 0px", threshold: 0.01 }
     );
 
-    const darkObs = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          setDarkActive(entry.target.id, entry.isIntersecting);
-        }
-      },
-      { rootMargin: "-30% 0px -30% 0px", threshold: 0.01 }
-    );
-
-    for (const id of TRACKED_SECTIONS) {
+    for (const id of SECTION_ORDER) {
       const el = document.getElementById(id);
-      if (!el) continue;
-      activeObs.observe(el);
-      if (id === "gallery" || id === "contact") {
-        darkObs.observe(el);
-      }
+      if (el) observer.observe(el);
     }
 
-    observers.push(activeObs, darkObs);
-    return () => {
-      observers.forEach((obs) => obs.disconnect());
-    };
-  }, [setActiveSection, setDarkActive]);
+    return () => observer.disconnect();
+  }, [setActiveSection]);
 
   return (
     <LayoutGroup>
       <div
-        className={`relative min-h-screen transition-colors duration-700 ease-gallery ${
-          isDarkSection ? "bg-bg-dark text-fg-light" : "bg-bg text-fg"
-        }`}
+        style={{
+          backgroundColor: theme.bg,
+          color: theme.fg,
+        }}
+        className="relative min-h-screen transition-[background-color,color] duration-[900ms] ease-in-out"
       >
-        <Preloader />
+        <IntroLoader />
         <PageProgress />
         <FilmGrain />
-        <Cursor />
+        <BackgroundSplats />
+        <PaintTrailCursor />
         <Navbar />
         {children}
       </div>

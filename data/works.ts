@@ -10,6 +10,12 @@ export type WorkCategory =
 
 export type WorkStatus = "Available" | "Sold" | "Private Collection";
 
+export interface ArtworkColors {
+  dominant: string;
+  secondary: string;
+  muted: string;
+}
+
 export interface Artwork {
   id: string;
   title: string;
@@ -25,6 +31,7 @@ export interface Artwork {
   width: number;
   height: number;
   blurDataURL: string;
+  colors: ArtworkColors;
 }
 
 export const GALLERY_CATEGORIES: WorkCategory[] = [
@@ -63,6 +70,11 @@ export const WORKS: Artwork[] = [
     width: 1100,
     height: 1400,
     blurDataURL: makeBlur("#9E543C"),
+    colors: {
+      dominant: "#AB5C44",
+      secondary: "#7C402E",
+      muted: "#AB8570",
+    },
   },
   {
     id: "afternoon-at-entoto-2025",
@@ -81,6 +93,11 @@ export const WORKS: Artwork[] = [
     width: 1500,
     height: 1200,
     blurDataURL: makeBlur("#6B7259"),
+    colors: {
+      dominant: "#747B62",
+      secondary: "#505844",
+      muted: "#8A8F75",
+    },
   },
   {
     id: "study-for-a-quiet-room-2024",
@@ -100,6 +117,11 @@ export const WORKS: Artwork[] = [
     width: 960,
     height: 1200,
     blurDataURL: makeBlur("#B99E80"),
+    colors: {
+      dominant: "#A49078",
+      secondary: "#75634F",
+      muted: "#8F7B63",
+    },
   },
   {
     id: "memory-in-umber-2024",
@@ -118,6 +140,11 @@ export const WORKS: Artwork[] = [
     width: 1200,
     height: 1200,
     blurDataURL: makeBlur("#594338"),
+    colors: {
+      dominant: "#654E40",
+      secondary: "#362920",
+      muted: "#816C58",
+    },
   },
   {
     id: "blue-courtyard-no-2-2024",
@@ -135,6 +162,11 @@ export const WORKS: Artwork[] = [
     width: 1400,
     height: 1050,
     blurDataURL: makeBlur("#3D556B"),
+    colors: {
+      dominant: "#496178",
+      secondary: "#748696",
+      muted: "#707F8F",
+    },
   },
   {
     id: "monolith-in-chalk-2023",
@@ -152,6 +184,11 @@ export const WORKS: Artwork[] = [
     width: 900,
     height: 1320,
     blurDataURL: makeBlur("#C5BCB0"),
+    colors: {
+      dominant: "#B0A9A0",
+      secondary: "#918A7F",
+      muted: "#888077",
+    },
   },
   {
     id: "vespers-on-canvas-2023",
@@ -170,6 +207,11 @@ export const WORKS: Artwork[] = [
     width: 1500,
     height: 1000,
     blurDataURL: makeBlur("#8F4F39"),
+    colors: {
+      dominant: "#A36048",
+      secondary: "#62372A",
+      muted: "#A6826E",
+    },
   },
   {
     id: "red-earth-horizon-2022",
@@ -189,5 +231,10 @@ export const WORKS: Artwork[] = [
     width: 1050,
     height: 1400,
     blurDataURL: makeBlur("#7D3526"),
+    colors: {
+      dominant: "#914433",
+      secondary: "#602B20",
+      muted: "#9A6B59",
+    },
   },
 ];

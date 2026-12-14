@@ -4,8 +4,11 @@ import { useRef } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ARTIST_PROFILE } from "@/data/artist";
+import { SECTION_THEMES } from "@/sections.theme";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { Reveal } from "@/components/motion/Reveal";
+import { SectionTheme } from "@/components/SectionTheme";
+import { SectionDivider } from "@/components/motion/BrushUnderline";
 
 const STUDIO_BLUR =
   "data:image/svg+xml;base64," +
@@ -16,6 +19,7 @@ const STUDIO_BLUR =
 export function InTheStudio() {
   const containerRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const theme = SECTION_THEMES.studio;
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -31,49 +35,58 @@ export function InTheStudio() {
       id="studio"
       ref={containerRef}
       aria-label="In the Studio"
-      className="border-b border-border py-section-rhythm"
+      className="relative"
     >
-      <div className="mx-auto mb-8 flex max-w-container items-center gap-6 px-6 md:px-12">
-        <span
-          aria-hidden="true"
-          className="section-numeral select-none font-display text-4xl font-bold leading-none tabular-nums opacity-30 sm:text-5xl"
-        >
-          04
-        </span>
-        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
-          In The Studio
-        </p>
-        <span aria-hidden="true" className="h-px flex-1 bg-border" />
-      </div>
-
-      {/* Expand-to-full-bleed studio canvas */}
-      <motion.div
-        style={
-          prefersReducedMotion
-            ? undefined
-            : { scale: frameScale, borderRadius: frameRadius }
-        }
-        className="relative mx-auto aspect-[16/10] w-full overflow-hidden bg-surface md:aspect-[16/9]"
-      >
-        <ParallaxImage xRange={["-4%", "4%"]}>
-          <Image
-            src="/studio.webp"
-            alt="Mathewos painting on large linen canvas inside his studio"
-            fill
-            sizes="100vw"
-            placeholder="blur"
-            blurDataURL={STUDIO_BLUR}
-            className="scale-[1.1] object-cover object-center"
+      {/* Full-bleed, no color tint */}
+      <SectionTheme themeKey="studio" className="pt-section-rhythm">
+        <div className="mx-auto mb-8 flex max-w-container items-center gap-6 px-6 md:px-12">
+          <span
+            aria-hidden="true"
+            style={{ color: theme.accent }}
+            className="section-numeral select-none font-display text-4xl font-bold leading-none tabular-nums opacity-60 sm:text-5xl"
+          >
+            04
+          </span>
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] opacity-75">
+            In The Studio
+          </p>
+          <span
+            aria-hidden="true"
+            style={{ backgroundColor: theme.line }}
+            className="h-px flex-1"
           />
-        </ParallaxImage>
-      </motion.div>
+        </div>
 
-      <Reveal className="mx-auto mt-6 flex max-w-container flex-col justify-between gap-2 px-6 text-sm text-muted sm:flex-row sm:items-center md:px-12">
-        <span>{ARTIST_PROFILE.studioCaption}</span>
-        <span className="shrink-0 text-[11px] uppercase tracking-[0.14em]">
-          {ARTIST_PROFILE.studioName}
-        </span>
-      </Reveal>
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { scale: frameScale, borderRadius: frameRadius }
+          }
+          className="relative mx-auto aspect-[16/10] w-full overflow-hidden bg-[#EAE4D8] md:aspect-[16/9]"
+        >
+          <ParallaxImage xRange={["-4%", "4%"]}>
+            <Image
+              src="/studio.webp"
+              alt="Mathewos painting on large linen canvas inside his studio"
+              fill
+              sizes="100vw"
+              placeholder="blur"
+              blurDataURL={STUDIO_BLUR}
+              className="scale-[1.1] object-cover object-center"
+            />
+          </ParallaxImage>
+        </motion.div>
+
+        <Reveal className="mx-auto mt-6 flex max-w-container flex-col justify-between gap-2 px-6 pb-section-rhythm text-sm opacity-80 sm:flex-row sm:items-center md:px-12">
+          <span>{ARTIST_PROFILE.studioCaption}</span>
+          <span className="shrink-0 text-[11px] uppercase tracking-[0.14em]">
+            {ARTIST_PROFILE.studioName}
+          </span>
+        </Reveal>
+
+        <SectionDivider fillColor={SECTION_THEMES.marquee.bg} />
+      </SectionTheme>
     </section>
   );
 }

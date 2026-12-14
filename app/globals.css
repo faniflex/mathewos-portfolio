@@ -37,6 +37,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  transition: background-color 900ms var(--ease-in-out), color 700ms var(--ease-in-out);
 }
 
 /* Text selection uses --accent on --bg */
@@ -170,9 +171,9 @@ body {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: var(--accent);
+  background-color: var(--btn-pigment, var(--accent));
   transform: translateY(102%);
-  transition: transform 400ms var(--ease-out);
+  transition: transform 450ms var(--ease-out);
 }
 .btn-sweep:hover::before,
 .btn-sweep:focus-visible::before {
@@ -222,12 +223,45 @@ body {
   .film-grain-animated,
   .animate-ken-burns,
   .animate-scroll-cue,
-  .animate-caret-blink {
+  .animate-caret-blink,
+  .animate-pigment-gradient,
+  .animate-aurora-hue {
     animation: none !important;
   }
   .btn-sweep::before {
     transition: none;
   }
+}
+
+/* Slow pigment gradient shift (20s) */
+@keyframes pigment-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-pigment-gradient {
+  animation: pigment-gradient-shift 20s ease-in-out infinite;
+}
+
+/* Soft aurora hue-rotate 0 -> 40deg over 18s alternate */
+@keyframes aurora-hue-shift {
+  0% {
+    filter: blur(85px) hue-rotate(0deg);
+  }
+  100% {
+    filter: blur(85px) hue-rotate(40deg);
+  }
+}
+
+.animate-aurora-hue {
+  animation: aurora-hue-shift 18s ease-in-out infinite alternate;
 }
 
 /* Blinking caret (530ms on/off with steps(1)) */

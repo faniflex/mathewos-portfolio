@@ -10,16 +10,19 @@ import {
   type MutableRefObject,
   type ReactNode,
 } from "react";
+import { SECTION_THEMES } from "@/sections.theme";
 
 export type CursorState = "default" | "link" | "image" | "drag" | "hidden";
 
 interface AtelierContextValue {
   cursorState: CursorState;
   setCursorState: (state: CursorState) => void;
-  isDarkSection: boolean;
-  setDarkActive: (sectionId: string, active: boolean) => void;
+  cursorColor: string | null;
+  setCursorColor: (color: string | null) => void;
   activeSection: string;
   setActiveSection: (sectionId: string) => void;
+  isDarkSection: boolean;
+  activeAccent: string;
   preloaderDone: boolean;
   completePreloader: () => void;
   scrollVelocityRef: MutableRefObject<number>;
@@ -29,7 +32,7 @@ const AtelierContext = createContext<AtelierContextValue | null>(null);
 
 export function AtelierProvider({ children }: { children: ReactNode }) {
   const [cursorState, setCursorState] = useState<CursorState>("default");
-  const [darkSections, setDarkSections] = useState<Record<string, boolean>>({});
+  const [cursorColor, setCursorColor] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>("top");
   const [preloaderDone, setPreloaderDone] = useState<boolean>(false);
   const scrollVelocityRef = useRef<number>(0);
@@ -44,33 +47,39 @@ export function AtelierProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const activeTheme = SECTION_THEMES[activeSection] ?? SECTION_THEMES.top;
+
+  // Apply section CSS variables smoothly on <body> as the user scrolls
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--bg", activeTheme.bg);
+    root.style.setProperty("--fg", activeTheme.fg);
+    root.style.setProperty("--muted", activeTheme.muted);
+    root.style.setProperty("--line", activeTheme.line);
+    root.style.setProperty("--surface", activeTheme.surface);
+    root.style.setProperty("--accent", activeTheme.accent);
+  }, [activeTheme]);
+
   const completePreloader = useCallback(() => {
     try {
       sessionStorage.setItem("mathewos_atelier_intro_seen", "1");
     } catch {
-      // Ignore storage errors in restricted environments
+      // Ignore storage errors
     }
     setPreloaderDone(true);
   }, []);
-
-  const setDarkActive = useCallback((sectionId: string, active: boolean) => {
-    setDarkSections((prev) => {
-      if (Boolean(prev[sectionId]) === active) return prev;
-      return { ...prev, [sectionId]: active };
-    });
-  }, []);
-
-  const isDarkSection = Object.values(darkSections).some(Boolean);
 
   return (
     <AtelierContext.Provider
       value={{
         cursorState,
         setCursorState,
-        isDarkSection,
-        setDarkActive,
+        cursorColor,
+        setCursorColor,
         activeSection,
         setActiveSection,
+        isDarkSection: activeTheme.isDark,
+        activeAccent: activeTheme.accent,
         preloaderDone,
         completePreloader,
         scrollVelocityRef,
