@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { SPRINGS } from "@/motion.config";
 
 interface MagneticProps {

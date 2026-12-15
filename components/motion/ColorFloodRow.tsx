@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 
 interface ColorFloodRowProps {
   children: ReactNode;

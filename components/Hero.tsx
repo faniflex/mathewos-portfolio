@@ -5,12 +5,13 @@ import Image from "next/image";
 import {
   AnimatePresence,
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { ARTIST_PROFILE } from "@/data/artist";
 import { WORKS } from "@/data/works";
+import heroImage from "@/public/hero.jpg";
 import { ArtistBio } from "@/components/ArtistBio";
 import { SplitText } from "@/components/motion/SplitText";
 import { SectionTheme } from "@/components/SectionTheme";
@@ -18,19 +19,13 @@ import { useAtelier } from "@/components/AtelierContext";
 import { DURATIONS, EASINGS } from "@/motion.config";
 import { INTRO_TIMELINE, PIGMENTS, t } from "@/timeline.config";
 
-const HERO_BLUR =
-  "data:image/svg+xml;base64," +
-  Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="#2A1F1B"/></svg>`
-  ).toString("base64");
-
 const HERO_SLIDES = [
   {
-    src: "/hero.jpg",
+    src: heroImage,
     alt: "Signature large-scale oil painting by Mathewos Atelier on studio wall",
     label: "Atelier Showcase",
     glow: PIGMENTS.ochre,
-    blur: HERO_BLUR,
+    blur: heroImage.blurDataURL,
   },
   {
     src: WORKS[0].cover,
@@ -55,8 +50,6 @@ const HERO_SLIDES = [
   },
 ];
 
-const SLIDE_DURATION_MS = 6500;
-
 export function Hero() {
   const containerRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -78,14 +71,6 @@ export function Hero() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  useEffect(() => {
-    if (!preloaderDone || prefersReducedMotion || tabHidden) return;
-    const timer = setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, SLIDE_DURATION_MS);
-    return () => clearInterval(timer);
-  }, [preloaderDone, prefersReducedMotion, tabHidden]);
-
   const activeSlide = HERO_SLIDES[slideIdx];
 
   return (
@@ -96,7 +81,7 @@ export function Hero() {
       className="relative min-h-[135svh] bg-[#0F0E0D] text-fg-light"
     >
       <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-end overflow-hidden">
-        <SectionTheme themeKey="top" className="absolute inset-0">
+        <SectionTheme themeKey="top" className="absolute inset-0 h-full w-full">
           {/* Dynamic ambient glow shifting to complement the active hero painting */}
           {!prefersReducedMotion && (
             <div
@@ -110,22 +95,18 @@ export function Hero() {
 
           {/* Living Canvas cross-dissolve + focus-zoom + Ken Burns pan */}
           <motion.div
-            initial={prefersReducedMotion ? false : { scale: 1.22, opacity: 0.4 }}
-            animate={
-              preloaderDone
-                ? { scale: 1, opacity: 1 }
-                : { scale: 1.22, opacity: 0.4 }
-            }
+            initial={prefersReducedMotion ? false : { scale: 1.15 }}
+            animate={preloaderDone ? { scale: 1 } : { scale: 1.15 }}
             transition={{
               duration: t(INTRO_TIMELINE.heroDuration),
               ease: EASINGS.out,
             }}
             style={prefersReducedMotion ? undefined : { y: bgY }}
-            className="absolute inset-0"
+            className="absolute inset-0 h-full w-full"
           >
             <AnimatePresence mode="sync" initial={false}>
               <motion.div
-                key={activeSlide.src}
+                key={typeof activeSlide.src === "string" ? activeSlide.src : activeSlide.src.src}
                 initial={
                   prefersReducedMotion
                     ? { opacity: 0 }
@@ -150,7 +131,7 @@ export function Hero() {
                       }
                 }
                 transition={{ duration: 1.6, ease: EASINGS.out }}
-                className="absolute inset-0"
+                className="absolute inset-0 h-full w-full"
               >
                 <div
                   className={`relative h-full w-full ${
@@ -165,8 +146,8 @@ export function Hero() {
                     fill
                     priority
                     sizes="100vw"
-                    placeholder="blur"
-                    blurDataURL={activeSlide.blur}
+                    placeholder={activeSlide.blur ? "blur" : "empty"}
+                    {...(activeSlide.blur ? { blurDataURL: activeSlide.blur } : {})}
                     className="object-cover object-center"
                   />
                 </div>
@@ -229,34 +210,21 @@ export function Hero() {
                 const isCurrent = idx === slideIdx;
                 return (
                   <button
-                    key={slide.src}
+                    key={typeof slide.src === "string" ? slide.src : slide.src.src}
                     type="button"
                     onClick={() => setSlideIdx(idx)}
                     aria-label={`Show featured slide ${idx + 1}: ${slide.label}`}
                     className="group flex-1 py-2 text-left"
                   >
                     <span className="block h-[2px] w-full overflow-hidden bg-white/20">
-                      {isCurrent ? (
-                        <motion.span
-                          key={`progress-${slideIdx}-${preloaderDone}`}
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{
-                            duration: prefersReducedMotion
-                              ? 0.2
-                              : SLIDE_DURATION_MS / 1000,
-                            ease: "linear",
-                          }}
-                          style={{ backgroundColor: slide.glow }}
-                          className="block h-full w-full origin-left"
-                        />
-                      ) : (
-                        <span
-                          className={`block h-full w-full ${
-                            idx < slideIdx ? "bg-white/55" : "bg-transparent"
-                          }`}
-                        />
-                      )}
+                      <span
+                        style={
+                          isCurrent ? { backgroundColor: slide.glow } : undefined
+                        }
+                        className={`block h-full w-full transition-colors duration-500 ${
+                          isCurrent ? "" : "bg-transparent group-hover:bg-white/40"
+                        }`}
+                      />
                     </span>
                   </button>
                 );

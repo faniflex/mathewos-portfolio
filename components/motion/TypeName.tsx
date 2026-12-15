@@ -7,7 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { motion, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useSpring } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { EASINGS, SPRINGS, TYPEWRITER } from "@/motion.config";
 import { useTypewriter } from "@/hooks/useTypewriter";
 
@@ -249,7 +250,7 @@ export function TypeName({
   onProgress,
   onComplete,
 }: TypeNameProps) {
-  const prefersReducedMotion = Boolean(useReducedMotion());
+  const prefersReducedMotion = useReducedMotion();
   const resolvedLines = useMemo(
     () => (lines && lines.length > 0 ? lines : [text]),
     [lines, text]

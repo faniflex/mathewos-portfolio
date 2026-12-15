@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { PRACTICE_HEADING, PRACTICE_SERVICES } from "@/data/services";
 import { WORKS } from "@/data/works";
 import { SECTION_THEMES } from "@/sections.theme";

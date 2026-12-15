@@ -5,10 +5,10 @@ import { useMemo, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import {
   GALLERY_CATEGORIES,
   WORKS,

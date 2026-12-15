@@ -16,6 +16,7 @@ export function SectionTheme({
   className = "",
 }: SectionThemeProps) {
   const theme: SectionThemeConfig = SECTION_THEMES[themeKey] ?? SECTION_THEMES["title-block"];
+  const hasPositionClass = /\b(absolute|fixed|sticky)\b/.test(className);
 
   return (
     <div
@@ -30,10 +31,10 @@ export function SectionTheme({
           color: "var(--fg)",
         } as React.CSSProperties
       }
-      className={`relative overflow-hidden ${className}`}
+      className={`${hasPositionClass ? "" : "relative"} overflow-hidden ${className}`}
     >
       <ColorBlobs blobs={theme.blobs} isDark={theme.isDark} />
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 h-full w-full">{children}</div>
     </div>
   );
 }

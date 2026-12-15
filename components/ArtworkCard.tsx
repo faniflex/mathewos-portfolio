@@ -4,10 +4,10 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import {
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import type { Artwork } from "@/data/works";
 import { DURATIONS, EASINGS, SPRINGS, STAGGERS } from "@/motion.config";
 import { ClipImage } from "@/components/motion/ClipImage";
@@ -154,29 +154,31 @@ export function ArtworkCard({
               }}
               className="relative w-full overflow-hidden bg-[#131A30] transition-shadow duration-700 ease-gallery"
             >
-              <ClipImage
-                direction="down"
-                delay={Math.min(index * 0.08, 0.35)}
-                className="h-full w-full"
-              >
-                <ParallaxImage yRange={[-24, 24]}>
-                  <div
-                    className={`relative h-full w-full ${
-                      prefersReducedMotion ? "" : "animate-ken-burns-card"
-                    }`}
-                  >
-                    <Image
-                      src={work.cover}
-                      alt={`${work.title}, ${work.medium} (${work.dimensions}), ${work.year}`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 48vw"
-                      placeholder="blur"
-                      blurDataURL={work.blurDataURL}
-                      className="object-contain transition-transform duration-700 ease-gallery group-hover:scale-[1.04]"
-                    />
-                  </div>
-                </ParallaxImage>
-              </ClipImage>
+              <div className="absolute inset-0">
+                <ClipImage
+                  direction="down"
+                  delay={Math.min(index * 0.08, 0.35)}
+                  className="h-full w-full"
+                >
+                  <ParallaxImage yRange={[-24, 24]}>
+                    <div
+                      className={`relative h-full w-full ${
+                        prefersReducedMotion ? "" : "animate-ken-burns-card"
+                      }`}
+                    >
+                      <Image
+                        src={work.cover}
+                        alt={`${work.title}, ${work.medium} (${work.dimensions}), ${work.year}`}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 48vw"
+                        placeholder="blur"
+                        blurDataURL={work.blurDataURL}
+                        className="object-contain transition-transform duration-700 ease-gallery group-hover:scale-[1.04]"
+                      />
+                    </div>
+                  </ParallaxImage>
+                </ClipImage>
+              </div>
 
               {/* Expanding +N MORE -> VIEW SERIES (N) pill */}
               {extraCount > 0 && (

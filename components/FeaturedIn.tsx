@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { PRESS_ITEMS } from "@/data/press";
 import { SECTION_THEMES } from "@/sections.theme";
 import { PIGMENTS } from "@/timeline.config";

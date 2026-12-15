@@ -4,10 +4,10 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import {
   motion,
   useInView,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { ARTIST_PROFILE } from "@/data/artist";
 import { SECTION_THEMES } from "@/sections.theme";
 import { PIGMENTS, PIGMENT_CYCLE } from "@/timeline.config";

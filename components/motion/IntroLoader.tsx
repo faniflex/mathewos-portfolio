@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { EASINGS } from "@/motion.config";
 import { INTRO_TIMELINE, PIGMENT_CYCLE, t } from "@/timeline.config";
 import { useAtelier } from "@/components/AtelierContext";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 
 const LINE_1 = "MATHEWOS";
 const LINE_2 = "ATELIER";
@@ -35,7 +36,7 @@ function buildSchedule(): LetterScheduleItem[] {
   // Line 1: MATHEWOS
   Array.from(LINE_1).forEach((char, idx) => {
     if (idx > 0) {
-      const jitter = (Math.random() - 0.5) * 2 * t(INTRO_TIMELINE.letterJitter);
+      const jitter = Math.sin(idx * 2.7 + 0.5) * t(INTRO_TIMELINE.letterJitter);
       cursor += t(INTRO_TIMELINE.line1LetterDelay) + jitter;
     }
     const droplets = Array.from({ length: 7 }, (_, dIdx) => {
@@ -64,7 +65,7 @@ function buildSchedule(): LetterScheduleItem[] {
   cursor = t(INTRO_TIMELINE.line2Start);
   Array.from(LINE_2).forEach((char, idx) => {
     if (idx > 0) {
-      const jitter = (Math.random() - 0.5) * 2 * t(INTRO_TIMELINE.letterJitter * 0.6);
+      const jitter = Math.cos(idx * 3.1 + 0.9) * t(INTRO_TIMELINE.letterJitter * 0.6);
       cursor += t(INTRO_TIMELINE.line2LetterDelay) + jitter;
     }
     const globalIndex = LINE_1.length + idx;
@@ -103,7 +104,7 @@ const WASH_BLOBS = [
 
 export function IntroLoader() {
   const { preloaderDone, completePreloader } = useAtelier();
-  const prefersReducedMotion = Boolean(useReducedMotion());
+  const prefersReducedMotion = useSafeReducedMotion();
 
   const schedule = useMemo(() => buildSchedule(), []);
   const [elapsedSec, setElapsedSec] = useState(0);

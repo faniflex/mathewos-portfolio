@@ -2,10 +2,10 @@
 
 import {
   motion,
-  useReducedMotion,
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { ARTIST_BIO_SENTENCES } from "@/data/artist";
 import { DURATIONS, EASINGS, STAGGERS } from "@/motion.config";
 

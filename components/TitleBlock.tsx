@@ -2,8 +2,10 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { ARTIST_PROFILE } from "@/data/artist";
+import portraitImage from "@/public/portrait.webp";
 import { SECTION_THEMES } from "@/sections.theme";
 import { PIGMENTS } from "@/timeline.config";
 import { DURATIONS, EASINGS } from "@/motion.config";
@@ -16,15 +18,9 @@ import { PaintSplat } from "@/components/motion/PaintSplat";
 import { BrushUnderline, SectionDivider } from "@/components/motion/BrushUnderline";
 import { SectionTheme } from "@/components/SectionTheme";
 
-const PORTRAIT_BLUR =
-  "data:image/svg+xml;base64," +
-  Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="16"><rect width="12" height="16" fill="#C9BEB1"/></svg>`
-  ).toString("base64");
-
 export function TitleBlock() {
   const sectionRef = useRef<HTMLElement>(null);
-  const prefersReducedMotion = Boolean(useReducedMotion());
+  const prefersReducedMotion = useReducedMotion();
   const theme = SECTION_THEMES["title-block"];
 
   const { scrollYProgress } = useScroll({
@@ -119,19 +115,21 @@ export function TitleBlock() {
               style={prefersReducedMotion ? undefined : { y: portraitY }}
               className="relative z-20 -my-6 aspect-[3/4] w-[68vw] max-w-[380px] sm:-my-10 md:-my-14"
             >
-              <TiltCard maxTilt={4} className="h-full w-full border shadow-lg">
-                <ClipImage direction="up" className="h-full w-full">
-                  <Image
-                    src="/portrait.webp"
-                    alt="Portrait of painter Mathewos inside his studio"
-                    fill
-                    sizes="(max-width: 768px) 68vw, 380px"
-                    placeholder="blur"
-                    blurDataURL={PORTRAIT_BLUR}
-                    className="object-cover"
-                  />
-                </ClipImage>
-              </TiltCard>
+              <div className="absolute inset-0">
+                <TiltCard maxTilt={4} className="h-full w-full border shadow-lg">
+                  <ClipImage direction="up" className="h-full w-full">
+                    <Image
+                      src={portraitImage}
+                      alt="Portrait of painter Mathewos inside his studio"
+                      fill
+                      loading="eager"
+                      sizes="(max-width: 768px) 68vw, 380px"
+                      placeholder="blur"
+                      className="object-cover"
+                    />
+                  </ClipImage>
+                </TiltCard>
+              </div>
             </motion.div>
 
             <motion.span

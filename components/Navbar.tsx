@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { EASINGS } from "@/motion.config";
 import { ARTIST_PROFILE } from "@/data/artist";
 import { SECTION_THEMES } from "@/sections.theme";

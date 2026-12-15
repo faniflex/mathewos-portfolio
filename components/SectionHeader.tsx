@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { EASINGS } from "@/motion.config";
 import { BrushUnderline } from "@/components/motion/BrushUnderline";
 

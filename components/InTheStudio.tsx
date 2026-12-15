@@ -2,18 +2,14 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { ARTIST_PROFILE } from "@/data/artist";
+import studioImage from "@/public/studio.webp";
 import { SECTION_THEMES } from "@/sections.theme";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { SectionTheme } from "@/components/SectionTheme";
 import { SectionDivider } from "@/components/motion/BrushUnderline";
-
-const STUDIO_BLUR =
-  "data:image/svg+xml;base64," +
-  Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="10"><rect width="16" height="10" fill="#4E4239"/></svg>`
-  ).toString("base64");
 
 export function InTheStudio() {
   const containerRef = useRef<HTMLElement>(null);
@@ -66,17 +62,18 @@ export function InTheStudio() {
           }
           className="relative mx-auto aspect-[16/10] w-full overflow-hidden bg-[#EAE4D8] md:aspect-[16/9]"
         >
-          <ParallaxImage xRange={["-4%", "4%"]}>
-            <Image
-              src="/studio.webp"
-              alt="Mathewos painting on large linen canvas inside his studio"
-              fill
-              sizes="100vw"
-              placeholder="blur"
-              blurDataURL={STUDIO_BLUR}
-              className="scale-[1.1] object-cover object-center"
-            />
-          </ParallaxImage>
+          <div className="absolute inset-0">
+            <ParallaxImage xRange={["-4%", "4%"]}>
+              <Image
+                src={studioImage}
+                alt="Mathewos painting on large linen canvas inside his studio"
+                fill
+                sizes="100vw"
+                placeholder="blur"
+                className="scale-[1.1] object-cover object-center"
+              />
+            </ParallaxImage>
+          </div>
         </motion.div>
 
         <motion.div

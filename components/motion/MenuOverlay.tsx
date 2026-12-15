@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useSafeReducedMotion as useReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { EASINGS, STAGGERS } from "@/motion.config";
 import { WORKS } from "@/data/works";
 import { ARTIST_PROFILE } from "@/data/artist";
